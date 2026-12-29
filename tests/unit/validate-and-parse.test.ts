@@ -291,6 +291,104 @@ describe('when the request body is optional', () => {
     assert.deepStrictEqual(args, [undefined])
   })
 
+  test('an unread empty request is validated when the body is required', async () => {
+    await assert.rejects(
+      validateAndParse(
+        {
+          ...buildRequest({}, { 'content-type': 'application/json' }),
+          readableEnded: false
+        } as express.Request,
+        userSchemas as any,
+        rules(true)
+      ),
+      { name: 'ValidateError', message: 'Missing body' }
+    )
+  })
+
+  test('an unread empty required body does not invoke the discriminator', async () => {
+    let discriminatorCalled = false
+    await assert.rejects(
+      validateAndParse(
+        {
+          ...buildRequest(undefined, { 'content-type': 'application/json' }),
+          readableEnded: false
+        } as express.Request,
+        userSchemas as any,
+        {
+          ...rules(true),
+          bodyDiscriminatorFn: () => {
+            discriminatorCalled = true
+            return 'User'
+          }
+        }
+      ),
+      { name: 'ValidateError', message: 'Missing body' }
+    )
+    assert.equal(discriminatorCalled, false)
+  })
+
+  test('an unread request with a body is rejected by default', async () => {
+    await assert.rejects(
+      validateAndParse(
+        {
+          ...buildRequest(
+            {},
+            { 'content-type': 'application/json', 'content-length': '2' }
+          ),
+          readableEnded: false
+        } as express.Request,
+        userSchemas as any,
+        rules(true)
+      ),
+      { name: 'ValidateError', message: 'Body could not be parsed' }
+    )
+  })
+
+  test('an unread request with a body does not invoke the discriminator', async () => {
+    let discriminatorCalled = false
+    await assert.rejects(
+      validateAndParse(
+        {
+          ...buildRequest(undefined, {
+            'content-type': 'application/json',
+            'content-length': '2'
+          }),
+          readableEnded: false
+        } as express.Request,
+        userSchemas as any,
+        {
+          ...rules(true),
+          bodyDiscriminatorFn: () => {
+            discriminatorCalled = true
+            return 'User'
+          }
+        }
+      ),
+      { name: 'ValidateError', message: 'Body could not be parsed' }
+    )
+    assert.equal(discriminatorCalled, false)
+  })
+
+  test('the unread body validation skip remains available as an explicit option', async t => {
+    setRuntimeOptions({
+      features: { enableSkipBodyValidationWhenStreamNotRead: true }
+    })
+    t.after(() => setRuntimeOptions({ features: {} }))
+
+    const args = await validateAndParse(
+      {
+        ...buildRequest(
+          {},
+          { 'content-type': 'application/json', 'content-length': '2' }
+        ),
+        readableEnded: false
+      } as express.Request,
+      userSchemas as any,
+      rules(true)
+    )
+    assert.deepStrictEqual(args, [{}])
+  })
+
   test('an empty request with an unsupported content-type is rejected', async () => {
     await assert.rejects(
       validateAndParse(

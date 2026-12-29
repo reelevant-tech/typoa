@@ -62,11 +62,15 @@
     },
     {
       "name": "GET missing-type-body",
-      "status": 200,
+      "status": 400,
       "body": {
-        "body": {}
+        "fields": {
+          "body": {
+            "message": "Body could not be parsed"
+          }
+        },
+        "message": "Body could not be parsed"
       },
-      "controller": "{}",
       "parsed": "{}",
       "length": "5"
     },
@@ -132,11 +136,15 @@
     },
     {
       "name": "POST missing-type-body",
-      "status": 200,
+      "status": 400,
       "body": {
-        "body": {}
+        "fields": {
+          "body": {
+            "message": "Body could not be parsed"
+          }
+        },
+        "message": "Body could not be parsed"
       },
-      "controller": "{}",
       "parsed": "{}",
       "length": "5"
     },
@@ -202,11 +210,15 @@
     },
     {
       "name": "PUT missing-type-body",
-      "status": 200,
+      "status": 400,
       "body": {
-        "body": {}
+        "fields": {
+          "body": {
+            "message": "Body could not be parsed"
+          }
+        },
+        "message": "Body could not be parsed"
       },
-      "controller": "{}",
       "parsed": "{}",
       "length": "5"
     },
@@ -272,11 +284,15 @@
     },
     {
       "name": "PATCH missing-type-body",
-      "status": 200,
+      "status": 400,
       "body": {
-        "body": {}
+        "fields": {
+          "body": {
+            "message": "Body could not be parsed"
+          }
+        },
+        "message": "Body could not be parsed"
       },
-      "controller": "{}",
       "parsed": "{}",
       "length": "5"
     },
@@ -342,11 +358,15 @@
     },
     {
       "name": "DELETE missing-type-body",
-      "status": 200,
+      "status": 400,
       "body": {
-        "body": {}
+        "fields": {
+          "body": {
+            "message": "Body could not be parsed"
+          }
+        },
+        "message": "Body could not be parsed"
       },
-      "controller": "{}",
       "parsed": "{}",
       "length": "5"
     },
@@ -398,9 +418,8 @@
     },
     {
       "name": "HEAD missing-type-body",
-      "status": 200,
+      "status": 400,
       "body": null,
-      "controller": "{}",
       "parsed": "{}",
       "length": "5"
     },
@@ -601,9 +620,15 @@
     },
     {
       "name": "GET missing-type-body",
-      "status": 200,
-      "body": {},
-      "controller": "undefined",
+      "status": 400,
+      "body": {
+        "fields": {
+          "body": {
+            "message": "Body could not be parsed"
+          }
+        },
+        "message": "Body could not be parsed"
+      },
       "parsed": "undefined",
       "length": "5"
     },
@@ -667,9 +692,15 @@
     },
     {
       "name": "POST missing-type-body",
-      "status": 200,
-      "body": {},
-      "controller": "undefined",
+      "status": 400,
+      "body": {
+        "fields": {
+          "body": {
+            "message": "Body could not be parsed"
+          }
+        },
+        "message": "Body could not be parsed"
+      },
       "parsed": "undefined",
       "length": "5"
     },
@@ -733,9 +764,15 @@
     },
     {
       "name": "PUT missing-type-body",
-      "status": 200,
-      "body": {},
-      "controller": "undefined",
+      "status": 400,
+      "body": {
+        "fields": {
+          "body": {
+            "message": "Body could not be parsed"
+          }
+        },
+        "message": "Body could not be parsed"
+      },
       "parsed": "undefined",
       "length": "5"
     },
@@ -799,9 +836,15 @@
     },
     {
       "name": "PATCH missing-type-body",
-      "status": 200,
-      "body": {},
-      "controller": "undefined",
+      "status": 400,
+      "body": {
+        "fields": {
+          "body": {
+            "message": "Body could not be parsed"
+          }
+        },
+        "message": "Body could not be parsed"
+      },
       "parsed": "undefined",
       "length": "5"
     },
@@ -865,9 +908,15 @@
     },
     {
       "name": "DELETE missing-type-body",
-      "status": 200,
-      "body": {},
-      "controller": "undefined",
+      "status": 400,
+      "body": {
+        "fields": {
+          "body": {
+            "message": "Body could not be parsed"
+          }
+        },
+        "message": "Body could not be parsed"
+      },
       "parsed": "undefined",
       "length": "5"
     },
@@ -919,9 +968,8 @@
     },
     {
       "name": "HEAD missing-type-body",
-      "status": 200,
+      "status": 400,
       "body": null,
-      "controller": "undefined",
       "parsed": "undefined",
       "length": "5"
     },

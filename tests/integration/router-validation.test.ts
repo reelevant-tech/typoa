@@ -101,6 +101,18 @@ describe('Basic type validation', () => {
     })
   })
 
+  for (const invalidValue of ['5', '', true, [5]]) {
+    test(`Should reject coercible number value: ${JSON.stringify(
+      invalidValue
+    )}`, async () => {
+      await request(app)
+        .post('/my-controller/')
+        .set('x-custom-header', 'my-header')
+        .send({ ...validBody, number: invalidValue })
+        .expect(400)
+    })
+  }
+
   test('Should reject invalid boolean type', async () => {
     const res = await request(app)
       .post('/my-controller/')
