@@ -4,7 +4,7 @@ import { before, describe, test } from 'node:test'
 import path from 'path'
 import request from 'supertest'
 
-import { generate } from '../../src'
+import { generate, setRuntimeOptions } from '../../src'
 import { createErrorHandler } from './shared'
 
 let app: express.Application
@@ -15,6 +15,9 @@ const openapiFile = path.resolve(
 )
 
 before(async () => {
+  setRuntimeOptions({
+    features: { enableSkipBodyValidationWhenStreamNotRead: true }
+  })
   await generate({
     tsconfigFilePath: path.resolve(__dirname, '../fixtures/tsconfig.json'),
     controllers: [

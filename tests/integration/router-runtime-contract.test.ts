@@ -167,7 +167,7 @@ for (const input of requests) {
   ) {
     input.headers['content-length'] = String(Buffer.byteLength(input.body))
   }
-  test(`Should match alpha.71 for ${input.name}`, async () => {
+  test(`Should match runtime contract for ${input.name}`, async () => {
     const address = server.address()
     assert.ok(address && typeof address !== 'string')
     const result = await new Promise((resolve, reject) => {

@@ -291,6 +291,57 @@ describe('when the request body is optional', () => {
     assert.deepStrictEqual(args, [undefined])
   })
 
+  test('an unread empty request is validated when the body is required', async () => {
+    await assert.rejects(
+      validateAndParse(
+        {
+          ...buildRequest({}, { 'content-type': 'application/json' }),
+          readableEnded: false
+        } as express.Request,
+        userSchemas as any,
+        rules(true)
+      ),
+      { name: 'ValidateError', message: 'Property name is required' }
+    )
+  })
+
+  test('an unread request with a body is validated by default', async () => {
+    await assert.rejects(
+      validateAndParse(
+        {
+          ...buildRequest(
+            {},
+            { 'content-type': 'application/json', 'content-length': '2' }
+          ),
+          readableEnded: false
+        } as express.Request,
+        userSchemas as any,
+        rules(true)
+      ),
+      { name: 'ValidateError', message: 'Property name is required' }
+    )
+  })
+
+  test('the unread body validation skip remains available as an explicit option', async t => {
+    setRuntimeOptions({
+      features: { enableSkipBodyValidationWhenStreamNotRead: true }
+    })
+    t.after(() => setRuntimeOptions({ features: {} }))
+
+    const args = await validateAndParse(
+      {
+        ...buildRequest(
+          {},
+          { 'content-type': 'application/json', 'content-length': '2' }
+        ),
+        readableEnded: false
+      } as express.Request,
+      userSchemas as any,
+      rules(true)
+    )
+    assert.deepStrictEqual(args, [{}])
+  })
+
   test('an empty request with an unsupported content-type is rejected', async () => {
     await assert.rejects(
       validateAndParse(

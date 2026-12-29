@@ -240,8 +240,21 @@ async function validateBody(
   }
 
   if (req.readableEnded === false) {
-    logger.debug(`Body has not be parsed, body validation skipped!`)
-    return body
+    const contentLength = req.headers['content-length']
+    const hasRequestBody =
+      typeof req.headers['transfer-encoding'] !== 'undefined' ||
+      (typeof contentLength !== 'undefined' && contentLength !== '0')
+
+    if (
+      hasRequestBody &&
+      features?.enableSkipBodyValidationWhenStreamNotRead === true
+    ) {
+      logger.debug(`Body has not be parsed, body validation skipped!`)
+      return body
+    }
+    if (!hasRequestBody && rule.required !== true) {
+      return body
+    }
   }
 
   if (discriminatorFn) {
