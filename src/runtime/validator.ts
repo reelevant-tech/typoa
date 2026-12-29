@@ -617,8 +617,12 @@ function validateAndParseValueAgainstSchema(
     // already be parsed. And we don't want to transform a field with type string | number
     // into a number if it's a string in the body
     const isInBody = name === 'body' || name.startsWith('body.')
-    const parsedValue = isInBody ? (value as number) : parseFloat(String(value))
-    if (isNaN(parsedValue)) {
+    const parsedValue = isInBody ? value : parseFloat(String(value))
+    if (
+      typeof parsedValue !== 'number' ||
+      Number.isNaN(parsedValue) ||
+      (isInBody && !Number.isFinite(parsedValue))
+    ) {
       return {
         succeed: false,
         errorMessage: 'This property must be a number',
@@ -732,12 +736,14 @@ function validateAndParseValueAgainstSchema(
       }
     }
     const filteredProperties: Record<string, unknown> = {}
+    const readOnlyPropertyNames = Object.keys(
+      currentSchema.properties || {}
+    ).filter(propName => {
+      const val = currentSchema.properties![propName]
+      return 'readOnly' in val && val.readOnly === true
+    })
     const propertyNames = Object.keys(currentSchema.properties || {}).filter(
-      propName => {
-        // Ignore readOnly properties
-        const val = currentSchema.properties![propName]
-        return !('readOnly' in val) || val.readOnly !== true
-      }
+      propName => !readOnlyPropertyNames.includes(propName)
     )
 
     for (const propName of propertyNames) {
@@ -811,6 +817,7 @@ function validateAndParseValueAgainstSchema(
       currentSchema.additionalProperties === true
     ) {
       for (const propName of additionalKeys) {
+        if (readOnlyPropertyNames.includes(propName)) continue
         const propValue = (value as Record<string, unknown>)[propName]
         if (typeof propValue !== 'undefined') {
           filteredProperties[propName] = propValue
@@ -822,6 +829,7 @@ function validateAndParseValueAgainstSchema(
     ) {
       // additionalProperties is a schema object - validate against it
       for (const propName of additionalKeys) {
+        if (readOnlyPropertyNames.includes(propName)) continue
         const propValue = (value as Record<string, unknown>)[propName]
         if (typeof propValue !== 'undefined') {
           const validationResult = validateAndParseValueAgainstSchema(
