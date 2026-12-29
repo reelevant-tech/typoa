@@ -327,7 +327,7 @@ describe('when the request body is optional', () => {
     assert.equal(discriminatorCalled, false)
   })
 
-  test('an unread request with a body is validated by default', async () => {
+  test('an unread request with a body is rejected by default', async () => {
     await assert.rejects(
       validateAndParse(
         {
@@ -340,8 +340,33 @@ describe('when the request body is optional', () => {
         userSchemas as any,
         rules(true)
       ),
-      { name: 'ValidateError', message: 'Property name is required' }
+      { name: 'ValidateError', message: 'Body could not be parsed' }
     )
+  })
+
+  test('an unread request with a body does not invoke the discriminator', async () => {
+    let discriminatorCalled = false
+    await assert.rejects(
+      validateAndParse(
+        {
+          ...buildRequest(undefined, {
+            'content-type': 'application/json',
+            'content-length': '2'
+          }),
+          readableEnded: false
+        } as express.Request,
+        userSchemas as any,
+        {
+          ...rules(true),
+          bodyDiscriminatorFn: () => {
+            discriminatorCalled = true
+            return 'User'
+          }
+        }
+      ),
+      { name: 'ValidateError', message: 'Body could not be parsed' }
+    )
+    assert.equal(discriminatorCalled, false)
   })
 
   test('the unread body validation skip remains available as an explicit option', async t => {

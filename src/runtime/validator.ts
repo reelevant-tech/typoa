@@ -245,12 +245,19 @@ async function validateBody(
       typeof req.headers['transfer-encoding'] !== 'undefined' ||
       (typeof contentLength !== 'undefined' && contentLength !== '0')
 
-    if (
-      hasRequestBody &&
-      features?.enableSkipBodyValidationWhenStreamNotRead === true
-    ) {
-      logger.debug(`Body has not be parsed, body validation skipped!`)
-      return body
+    if (hasRequestBody) {
+      if (features?.enableSkipBodyValidationWhenStreamNotRead === true) {
+        logger.debug(`Body has not be parsed, body validation skipped!`)
+        return body
+      }
+      throw new ValidateError(
+        {
+          body: {
+            message: 'Body could not be parsed'
+          }
+        },
+        'Body could not be parsed'
+      )
     }
     if (!hasRequestBody) {
       if (rule.required !== true) {
