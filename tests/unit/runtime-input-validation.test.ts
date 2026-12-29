@@ -66,6 +66,18 @@ describe('numeric body fields', () => {
   }
 })
 
+test('a numeric query parameter named body is still parsed', async () => {
+  const [value] = await validateAndParse(
+    { query: { body: '5' }, headers: {} } as unknown as express.Request,
+    {},
+    {
+      params: [{ name: 'body', in: 'query', schema: { type: 'number' } }] as any
+    }
+  )
+
+  assert.strictEqual(value, 5)
+})
+
 const responseRules = (schema: unknown) => ({
   200: {
     description: 'OK',

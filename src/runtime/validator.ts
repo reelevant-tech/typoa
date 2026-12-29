@@ -278,7 +278,8 @@ async function validateBody(
       fallback && {
         schema: { $ref: buildRef(schemaName) },
         schemas: fallback.schemas
-      }
+      },
+      true
     )
     if (validationResult.succeed) {
       return validationResult.value
@@ -316,7 +317,8 @@ async function validateBody(
     fallback && {
       schema: fallback.rules.body?.content[contentType]?.schema,
       schemas: fallback.schemas
-    }
+    },
+    true
   )
   if (validationResult.succeed) {
     return validationResult.value
@@ -351,7 +353,11 @@ function validateRequestValue(
   schema: Schema,
   schemas: OpenAPIV3.ComponentsObject['schemas'],
   logger: CustomLogger,
-  fallback?: { schema?: Schema; schemas: OpenAPIV3.ComponentsObject['schemas'] }
+  fallback?: {
+    schema?: Schema
+    schemas: OpenAPIV3.ComponentsObject['schemas']
+  },
+  isInBody = false
 ): SafeValidatedValue {
   if (fallback?.schema && hasSchemaCycle(schema, schemas)) {
     const result = validateAndParseValueAgainstSchema(
@@ -360,7 +366,8 @@ function validateRequestValue(
       fallback.schema,
       fallback.schemas,
       'unknown',
-      logger
+      logger,
+      isInBody
     )
     if (result.succeed) return result
     const diagnostic = validateAndParseValueAgainstSchema(
@@ -369,7 +376,8 @@ function validateRequestValue(
       schema,
       schemas,
       'unknown',
-      logger
+      logger,
+      isInBody
     )
     return diagnostic.succeed ? result : diagnostic
   }
@@ -379,7 +387,8 @@ function validateRequestValue(
     schema,
     schemas,
     'unknown',
-    logger
+    logger,
+    isInBody
   )
 }
 
@@ -512,7 +521,8 @@ function validateAndParseValueAgainstSchema(
     | OpenAPIV3.NonArraySchemaObject,
   schemas: OpenAPIV3.ComponentsObject['schemas'],
   parentType: 'allOf' | 'oneOf' | 'array' | 'object' | 'unknown',
-  logger: CustomLogger
+  logger: CustomLogger,
+  isInBody = false
 ): SafeValidatedValue {
   const currentSchema = getFromRef(schema, schemas)
   // Nullable
@@ -542,7 +552,8 @@ function validateAndParseValueAgainstSchema(
       currentSchema.anyOf[0],
       schemas,
       'allOf',
-      logger
+      logger,
+      isInBody
     )
   }
   // Strings
@@ -639,7 +650,6 @@ function validateAndParseValueAgainstSchema(
     // Note: in body we don't want to parseFloat() because fields should
     // already be parsed. And we don't want to transform a field with type string | number
     // into a number if it's a string in the body
-    const isInBody = name === 'body' || name.startsWith('body.')
     const parsedValue = isInBody ? value : parseFloat(String(value))
     if (
       typeof parsedValue !== 'number' ||
@@ -735,7 +745,8 @@ function validateAndParseValueAgainstSchema(
           currentSchema.items,
           schemas,
           'array',
-          logger
+          logger,
+          isInBody
         )
       )
       const everyItemIsGood = values.every(value => value.succeed)
@@ -759,7 +770,7 @@ function validateAndParseValueAgainstSchema(
       }
     }
     const filteredProperties: Record<string, unknown> = {}
-    const isRequestBody = name === 'body' || name.startsWith('body.')
+    const isRequestBody = isInBody
     const readOnlyPropertyNames = Object.keys(
       currentSchema.properties || {}
     ).filter(propName => {
@@ -794,7 +805,8 @@ function validateAndParseValueAgainstSchema(
           currentSchema.properties![propName],
           schemas,
           'unknown',
-          logger
+          logger,
+          isInBody
         )
         if (!validationResult.succeed) {
           return validationResult
@@ -862,7 +874,8 @@ function validateAndParseValueAgainstSchema(
             currentSchema.additionalProperties as any,
             schemas,
             'unknown',
-            logger
+            logger,
+            isInBody
           )
           if (!validationResult.succeed) {
             return validationResult
@@ -903,7 +916,8 @@ function validateAndParseValueAgainstSchema(
         schema,
         schemas,
         'allOf',
-        logger
+        logger,
+        isInBody
       )
     )
 
@@ -933,7 +947,8 @@ function validateAndParseValueAgainstSchema(
         schema,
         schemas,
         'oneOf',
-        logger
+        logger,
+        isInBody
       )
       if (validationResult.succeed) {
         // set as matching value if we haven't found one
