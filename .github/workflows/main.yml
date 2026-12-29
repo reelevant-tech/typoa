@@ -11,15 +11,17 @@ on:
             - tsconfig.json
             - .github/workflows/**.yml
 
-# Required for xseman/coverage to comment on PRs (uses Issues API)
 permissions:
     contents: read
-    pull-requests: write
-    issues: write
 
 jobs:
     test:
         runs-on: ubuntu-latest
+        # Required for xseman/coverage to comment on PRs (uses Issues API)
+        permissions:
+            contents: read
+            pull-requests: write
+            issues: write
         strategy:
             matrix:
                 express: ['4.17.1', '4.22.3', '5.3.0']
@@ -31,10 +33,10 @@ jobs:
                     - express: '5.3.0'
                       types: '5'
         steps:
-            - uses: actions/checkout@v5
+            - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
             - name: Setup Node.js
-              uses: actions/setup-node@v6
+              uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
               with:
                   node-version: '20'
                   cache: 'yarn'
@@ -72,7 +74,7 @@ jobs:
             # Skip on fork PRs: GITHUB_TOKEN cannot comment on PRs from forks
             - name: Coverage report
               if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-              uses: xseman/coverage@v0.2.0
+              uses: xseman/coverage@85dd393dda8c70be73df4f9a50566faf698cce13 # v0.2.0
               with:
                 github-token: ${{ secrets.GITHUB_TOKEN }}
                 coverage-artifact-paths: |
@@ -92,8 +94,8 @@ jobs:
                     - express: '5.3.0'
                       types: '5'
         steps:
-            - uses: actions/checkout@v5
-            - uses: actions/setup-node@v6
+            - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
               with:
                   node-version: '20'
                   cache: 'yarn'
@@ -111,7 +113,7 @@ jobs:
     lint:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
             - name: install
               run: yarn
