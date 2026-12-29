@@ -301,8 +301,30 @@ describe('when the request body is optional', () => {
         userSchemas as any,
         rules(true)
       ),
-      { name: 'ValidateError', message: 'Property name is required' }
+      { name: 'ValidateError', message: 'Missing body' }
     )
+  })
+
+  test('an unread empty required body does not invoke the discriminator', async () => {
+    let discriminatorCalled = false
+    await assert.rejects(
+      validateAndParse(
+        {
+          ...buildRequest(undefined, { 'content-type': 'application/json' }),
+          readableEnded: false
+        } as express.Request,
+        userSchemas as any,
+        {
+          ...rules(true),
+          bodyDiscriminatorFn: () => {
+            discriminatorCalled = true
+            return 'User'
+          }
+        }
+      ),
+      { name: 'ValidateError', message: 'Missing body' }
+    )
+    assert.equal(discriminatorCalled, false)
   })
 
   test('an unread request with a body is validated by default', async () => {

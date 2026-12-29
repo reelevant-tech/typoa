@@ -252,8 +252,18 @@ async function validateBody(
       logger.debug(`Body has not be parsed, body validation skipped!`)
       return body
     }
-    if (!hasRequestBody && rule.required !== true) {
-      return body
+    if (!hasRequestBody) {
+      if (rule.required !== true) {
+        return body
+      }
+      throw new ValidateError(
+        {
+          body: {
+            message: 'Body is required'
+          }
+        },
+        'Missing body'
+      )
     }
   }
 
