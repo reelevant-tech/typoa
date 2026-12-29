@@ -13,6 +13,12 @@ type InternalFeatures = {
    * It helps to prepare the feature "enableThrowOnUnexpectedAdditionalData"
    */
   enableLogUnexpectedAdditionalData?: boolean
+  /**
+   * Skip body validation when a request with a body was not consumed by a body parser.
+   * This is only intended for services that intentionally handle the raw request stream
+   * themselves. Requests without a body are still validated.
+   */
+  enableSkipBodyValidationWhenStreamNotRead?: boolean
 }
 
 export type TypoaRuntimeOptions = {
@@ -34,7 +40,8 @@ export const options: Omit<TypoaRuntimeOptions, 'customLogger'> & {
     getCustomLogger: () => initializedLogger,
     features: {
       enableLogUnexpectedAdditionalData: false,
-      enableThrowOnUnexpectedAdditionalData: false
+      enableThrowOnUnexpectedAdditionalData: false,
+      enableSkipBodyValidationWhenStreamNotRead: false
     }
   }
 })()
@@ -50,4 +57,6 @@ export function setRuntimeOptions(incomingOptions: TypoaRuntimeOptions): void {
     incomingOptions.features.enableLogUnexpectedAdditionalData ?? false
   options.features.enableThrowOnUnexpectedAdditionalData =
     incomingOptions.features.enableThrowOnUnexpectedAdditionalData ?? false
+  options.features.enableSkipBodyValidationWhenStreamNotRead =
+    incomingOptions.features.enableSkipBodyValidationWhenStreamNotRead ?? false
 }
