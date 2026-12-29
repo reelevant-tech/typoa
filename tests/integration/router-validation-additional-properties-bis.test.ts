@@ -1,6 +1,7 @@
 import path from 'path'
 import express from 'express'
 import request from 'supertest'
+import { strict as assert } from 'node:assert'
 import { test, describe, before, after } from 'node:test'
 
 import { generate } from '../../src'
@@ -89,12 +90,14 @@ after(async () => {
 })
 
 describe('when typoa reject additional properties and validBody accepts it explicitly with jsdoc', () => {
-  test('should accept the request', async () => {
+  test('should accept the request without copying readOnly properties', async () => {
     const id = randomUUID()
-    await request(app)
+    const res = await request(app)
       .post('/my-controller/')
       .set('x-custom-header', 'my-header')
-      .send({ ...validBody, [id]: 'random' })
+      .send({ ...validBody, readonlyProp: 'client supplied', [id]: 'random' })
       .expect(201)
+
+    assert.equal('readonlyProp' in res.body, false)
   })
 })
