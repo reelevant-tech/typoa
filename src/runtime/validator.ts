@@ -736,6 +736,7 @@ function validateAndParseValueAgainstSchema(
       }
     }
     const filteredProperties: Record<string, unknown> = {}
+    const isRequestBody = name === 'body' || name.startsWith('body.')
     const readOnlyPropertyNames = Object.keys(
       currentSchema.properties || {}
     ).filter(propName => {
@@ -817,7 +818,7 @@ function validateAndParseValueAgainstSchema(
       currentSchema.additionalProperties === true
     ) {
       for (const propName of additionalKeys) {
-        if (readOnlyPropertyNames.includes(propName)) continue
+        if (isRequestBody && readOnlyPropertyNames.includes(propName)) continue
         const propValue = (value as Record<string, unknown>)[propName]
         if (typeof propValue !== 'undefined') {
           filteredProperties[propName] = propValue
@@ -829,7 +830,7 @@ function validateAndParseValueAgainstSchema(
     ) {
       // additionalProperties is a schema object - validate against it
       for (const propName of additionalKeys) {
-        if (readOnlyPropertyNames.includes(propName)) continue
+        if (isRequestBody && readOnlyPropertyNames.includes(propName)) continue
         const propValue = (value as Record<string, unknown>)[propName]
         if (typeof propValue !== 'undefined') {
           const validationResult = validateAndParseValueAgainstSchema(
