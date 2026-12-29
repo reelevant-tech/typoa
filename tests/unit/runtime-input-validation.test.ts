@@ -2,7 +2,10 @@ import express from 'express'
 import assert from 'node:assert'
 import { afterEach, describe, test } from 'node:test'
 import { setRuntimeOptions } from '../../src'
-import { validateAndParse } from '../../src/runtime/validator'
+import {
+  validateAndParse,
+  validateAndParseResponse
+} from '../../src/runtime/validator'
 
 const parseBody = async (schema: unknown, body: unknown) => {
   const [value] = await validateAndParse(
@@ -63,6 +66,13 @@ describe('numeric body fields', () => {
   }
 })
 
+const responseRules = (schema: unknown) => ({
+  200: {
+    description: 'OK',
+    content: { 'application/json': { schema: schema as any } }
+  }
+})
+
 describe('readOnly body properties', () => {
   test('are not copied when additionalProperties is a schema', async () => {
     const value = await parseBody(
@@ -92,5 +102,41 @@ describe('readOnly body properties', () => {
     )
 
     assert.deepStrictEqual(value, { other: 'kept' })
+  })
+
+  test('remain in responses when additionalProperties is a schema', () => {
+    const value = validateAndParseResponse(
+      { companyId: 'globex', other: 'kept' },
+      {},
+      responseRules({
+        type: 'object',
+        properties: { companyId: { type: 'string', readOnly: true } },
+        additionalProperties: { type: 'string' }
+      }),
+      '200',
+      'application/json'
+    )
+
+    assert.deepStrictEqual(value, { companyId: 'globex', other: 'kept' })
+  })
+
+  test('remain in responses when additionalProperties is true', () => {
+    setRuntimeOptions({
+      features: { enableThrowOnUnexpectedAdditionalData: true }
+    })
+
+    const value = validateAndParseResponse(
+      { companyId: 'globex', other: 'kept' },
+      {},
+      responseRules({
+        type: 'object',
+        properties: { companyId: { type: 'string', readOnly: true } },
+        additionalProperties: true
+      }),
+      '200',
+      'application/json'
+    )
+
+    assert.deepStrictEqual(value, { companyId: 'globex', other: 'kept' })
   })
 })
